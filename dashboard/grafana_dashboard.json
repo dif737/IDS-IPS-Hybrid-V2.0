@@ -1,0 +1,19 @@
+{
+  "dashboard": {
+    "title": "IDS/IPS Monitoring",
+    "panels": [
+      {
+        "title": "Alertes par minute",
+        "type": "graph"
+      },
+      {
+        "title": "Top IPs attaquantes",
+        "type": "table"
+      },
+      {
+        "title": "Snort vs IA",
+        "type": "piechart"
+      }
+    ]
+  }
+}

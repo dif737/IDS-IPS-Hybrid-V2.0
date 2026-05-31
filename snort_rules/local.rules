@@ -1,0 +1,55 @@
+# ============================================================
+# RÈGLES SNORT LOCALES - VERSION FINALE COMPATIBLE
+# ============================================================
+
+# 1. SCAN NMAP
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"NMAP SYN Scan"; flags:S; sid:1000001;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"NMAP XMAS Scan"; flags:FPU; sid:1000002;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"NMAP NULL Scan"; flags:0; sid:1000003;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"NMAP FIN Scan"; flags:F; sid:1000004;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"NMAP ACK Scan"; flags:A; sid:1000005;)
+
+# 2. PING FLOOD
+alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:"ICMP Ping Flood"; itype:8; sid:1000010;)
+alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:"ICMP Ping of Death"; itype:8; dsize:>65535; sid:1000012;)
+
+# 3. SYN FLOOD / HPING3
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"SYN Flood Attack"; flags:S; sid:1000020;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"HPING3 Flood"; flags:S; sid:1000021;)
+alert udp $EXTERNAL_NET any -> $HOME_NET any (msg:"UDP Flood Attack"; sid:1000022;)
+
+# 4. BRUTE FORCE (HYDRA)
+alert tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:"SSH Brute Force"; flow:to_server,established; sid:1000030;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET 21 (msg:"FTP Brute Force"; flow:to_server,established; sid:1000031;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET 3389 (msg:"RDP Brute Force"; sid:1000032;)
+
+# 5. PORT SCAN
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"Rapid Port Scan"; flags:S; sid:1000040;)
+alert udp $EXTERNAL_NET any -> $HOME_NET any (msg:"UDP Port Scan"; sid:1000041;)
+
+# 6. DOS/DDOS
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"Possible DDoS Attack"; flags:S; sid:1000050;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:"HTTP Flood DoS"; content:"GET"; http_method; sid:1000051;)
+alert udp $EXTERNAL_NET any -> $HOME_NET 53 (msg:"DNS Amplification"; sid:1000052;)
+
+# 7. METASPLOIT
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"Metasploit Meterpreter"; content:"|00 00 00 00|"; depth:4; sid:1000060;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"Reverse Shell"; content:"/bin/sh"; nocase; sid:1000061;)
+
+# 8. TRAFIC ANORMAL
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"Abnormal TCP Flags"; flags:SF,12; sid:1000070;)
+alert ip $EXTERNAL_NET any -> $HOME_NET any (msg:"IP Fragmentation"; fragbits:M; sid:1000071;)
+
+# 9. OUTILS SPECIFIQUES
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"Nmap Script Scan"; sid:1000080;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"Hping3 Packet"; sid:1000081;)
+
+# 10. WEB ATTACKS
+alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:"SQL Injection"; content:"SELECT"; http_uri; sid:1000100;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:"XSS Attack"; content:"script"; http_uri; sid:1000101;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:"Path Traversal"; content:"../"; http_uri; sid:1000102;)
+
+# 11. TESTS
+alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:"ICMP Test Activity"; sid:1000990;)
+alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:"TCP Test Activity"; flags:S; sid:1000991;)
+alert udp $EXTERNAL_NET any -> $HOME_NET any (msg:"UDP Test Activity"; sid:1000992;)
